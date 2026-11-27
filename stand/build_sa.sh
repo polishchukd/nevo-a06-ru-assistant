@@ -312,8 +312,15 @@ fi
 if [ "${PIPER:-0}" = "1" ]; then
   PDIR="$STAND_DIR/asr-android/piper"
   mkdir -p "$wd/lib/arm64-v8a"
-  # libsherpa-onnx-jni.so — needed for GigaAM ASR (always include when PIPER=1)
-  cp "$PDIR/jni/arm64-v8a/libsherpa-onnx-jni.so" "$wd/lib/arm64-v8a/"
+  ASR="${ASR:-gigaam}"
+  if [ "$ASR" = "vosk" ]; then
+    echo "[build_sa] +JNI: vosk (libvosk.so + libjnidispatch.so)"
+    cp "$PDIR/jni/arm64-v8a/libvosk.so" "$wd/lib/arm64-v8a/"
+    cp "$PDIR/jni/arm64-v8a/libjnidispatch.so" "$wd/lib/arm64-v8a/"
+  else
+    # libsherpa-onnx-jni.so — needed for GigaAM/Whisper ASR (always include when PIPER=1)
+    cp "$PDIR/jni/arm64-v8a/libsherpa-onnx-jni.so" "$wd/lib/arm64-v8a/"
+  fi
   # libonnxruntime4j_jni.so — only needed for TeraTTS; skip in signal-mode builds (SIGNAL=1, TERA=0)
   if [ "${TERA:-0}" = "1" ] || [ "${SIGNAL:-0}" != "1" ]; then
     echo "[build_sa] +JNI: sherpa-onnx + onnxruntime4j libs (no Piper model — TeraTTS is the voice)"
@@ -339,12 +346,32 @@ fi
 # --- GIGAAM: GigaAM-v3 CTC offline ASR (sherpa-onnx) -> assets/gigaam (~224MB int8, stored).
 #     The recognizer (RuBridge.ENGINE_GIGAAM=true). Needs BRIDGE=1 (classes7 has
 #     GigaAsr + the smali feed tap) and PIPER=1 (bundles libsherpa-onnx-jni.so from piper/jni). ---
-if [ "${GIGAAM:-0}" = "1" ]; then
+if [ "${GIGAAM:-0}" = "1" ] && [ "${ASR:-gigaam}" = "gigaam" ]; then
   GDIR="$STAND_DIR/asr-android/gigaam"
   echo "[build_sa] +GIGAAM: GigaAM-v3 CTC model (~224MB, stored)"
   rm -rf "$wd/assets/gigaam"; mkdir -p "$wd/assets/gigaam"
   cp "$GDIR/model.int8.onnx" "$GDIR/tokens.txt" "$wd/assets/gigaam/"
   ( cd "$wd" && zip -q -0 -r _p.apk assets/gigaam )
+fi
+# --- WHISPER: sherpa-onnx Whisper base int8 offline ASR -> assets/whisper (~140MB, stored).
+#     Recognizer = Asr facade -> WhisperAsr. Needs BRIDGE=1 + PIPER=1 (libsherpa-onnx-jni.so). ---
+if [ "${ASR:-gigaam}" = "whisper" ]; then
+  WDIR="$STAND_DIR/asr-android/whisper"
+  echo "[build_sa] +WHISPER: sherpa-onnx Whisper base int8 (~140MB, stored)"
+  rm -rf "$wd/assets/whisper"; mkdir -p "$wd/assets/whisper"
+  cp "$WDIR"/encoder.int8.onnx "$WDIR"/decoder.int8.onnx "$WDIR"/tokens.txt "$wd/assets/whisper/"
+  for extra in "$WDIR"/*mel_filters*.onnx; do [ -f "$extra" ] && cp "$extra" "$wd/assets/whisper/"; done
+  ( cd "$wd" && zip -q -0 -r _p.apk assets/whisper )
+fi
+# --- VOSK: Vosk small-RU offline ASR (vosk-model-small-ru-0.22) -> assets/vosk-model (~88MB, stored).
+#     Recognizer = Asr facade -> VoskAsr. Needs BRIDGE=1 + PIPER=1 (libvosk.so + libjnidispatch.so). ---
+if [ "${ASR:-gigaam}" = "vosk" ]; then
+  VMDIR="$STAND_DIR/asr-android/vosk-model"
+  echo "[build_sa] +VOSK_MODEL: Vosk small-RU model (~88MB, stored)"
+  rm -rf "$wd/assets/vosk-model"; mkdir -p "$wd/assets/vosk-model"
+  cp -r "$VMDIR/." "$wd/assets/vosk-model/"
+  find "$wd/assets/vosk-model" -name '.DS_Store' -delete
+  ( cd "$wd" && zip -q -0 -r _p.apk assets/vosk-model )
 fi
 # --- WAKE_CHIME: the key-wake chime (stock res/raw/sr.mp3 converted to 24 kHz mono 16-bit WAV, ~32KB)
 #     -> assets/stand/wake_chime.wav (WakeChime loads it; falls back to res/raw/wakeup.wav if absent).

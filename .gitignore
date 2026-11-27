@@ -25,3 +25,9 @@ ru2zh/translate-task/tests/build/
 apks/
 downloads/
 sound/
+
+# STT model weights for the size-reduction variants (fetched locally, not tracked).
+# Vosk small-RU: https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip
+# Whisper base int8 (sherpa-onnx): https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2
+stand/asr-android/vosk-model/
+stand/asr-android/whisper/

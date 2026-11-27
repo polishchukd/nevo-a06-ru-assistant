@@ -454,7 +454,7 @@ public final class RuBridge {
         if (ttsProc) { try { com.stand.tts.TeraTts.init(appCtx); } catch (Throwable ignored) {} }
         // GigaAM ASR: the audio-callback feed (SrBaseSession) only runs in the main process.
         if (mainProc) {
-            try { com.stand.asr.GigaAsr.init(appCtx); } catch (Throwable t) { Log.e(TAG, "gigaam init", t); }
+            try { com.stand.asr.Asr.init(appCtx); } catch (Throwable t) { Log.e(TAG, "gigaam init", t); }
             new Thread(new Runnable() { public void run() {
                 try {   // prime backend dicts + status + installed-apps cache (off the request hot path)
                     userAppPackages();   // warm the app allowlist now (~seconds) so requests don't pay it
@@ -477,11 +477,11 @@ public final class RuBridge {
      *  No streaming/partials — the stock SR gives clean start/end, so no VAD is needed. */
     private static void feedGigaam(Object session, long wp, byte[] pcm) {
         try {
-            if (wp == 1) { com.stand.asr.GigaAsr.reset(); lastText = ""; }
-            if (pcm != null && pcm.length > 0) com.stand.asr.GigaAsr.accept(pcm, pcm.length);
+            if (wp == 1) { com.stand.asr.Asr.reset(); lastText = ""; }
+            if (pcm != null && pcm.length > 0) com.stand.asr.Asr.accept(pcm, pcm.length);
             if (wp == 3) {
                 wakeZone = currentDirect(session, wakeZone); // which seat spoke
-                String text = com.stand.asr.GigaAsr.finish();
+                String text = com.stand.asr.Asr.finish();
                 if (text != null && !text.isEmpty()) Log.i(TAG, "RU ASR (GigaAM): " + text);
                 String query = chooseQuery(text == null ? "" : text); // raw, then fuzzyFix
                 if (query != null && !query.isEmpty()) {
