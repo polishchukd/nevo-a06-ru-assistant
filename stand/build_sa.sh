@@ -312,7 +312,7 @@ fi
 if [ "${PIPER:-0}" = "1" ]; then
   PDIR="$STAND_DIR/asr-android/piper"
   mkdir -p "$wd/lib/arm64-v8a"
-  ASR="${ASR:-gigaam}"
+  ASR="${ASR:-vosk}"
   if [ "$ASR" = "vosk" ]; then
     echo "[build_sa] +JNI: vosk (libvosk.so + libjnidispatch.so)"
     cp "$PDIR/jni/arm64-v8a/libvosk.so" "$wd/lib/arm64-v8a/"
@@ -346,7 +346,7 @@ fi
 # --- GIGAAM: GigaAM-v3 CTC offline ASR (sherpa-onnx) -> assets/gigaam (~224MB int8, stored).
 #     The recognizer (RuBridge.ENGINE_GIGAAM=true). Needs BRIDGE=1 (classes7 has
 #     GigaAsr + the smali feed tap) and PIPER=1 (bundles libsherpa-onnx-jni.so from piper/jni). ---
-if [ "${GIGAAM:-0}" = "1" ] && [ "${ASR:-gigaam}" = "gigaam" ]; then
+if [ "${GIGAAM:-0}" = "1" ] && [ "${ASR:-vosk}" = "gigaam" ]; then
   GDIR="$STAND_DIR/asr-android/gigaam"
   echo "[build_sa] +GIGAAM: GigaAM-v3 CTC model (~224MB, stored)"
   rm -rf "$wd/assets/gigaam"; mkdir -p "$wd/assets/gigaam"
@@ -355,7 +355,7 @@ if [ "${GIGAAM:-0}" = "1" ] && [ "${ASR:-gigaam}" = "gigaam" ]; then
 fi
 # --- WHISPER: sherpa-onnx Whisper base int8 offline ASR -> assets/whisper (~140MB, stored).
 #     Recognizer = Asr facade -> WhisperAsr. Needs BRIDGE=1 + PIPER=1 (libsherpa-onnx-jni.so). ---
-if [ "${ASR:-gigaam}" = "whisper" ]; then
+if [ "${ASR:-vosk}" = "whisper" ]; then
   WDIR="$STAND_DIR/asr-android/whisper"
   echo "[build_sa] +WHISPER: sherpa-onnx Whisper base int8 (~140MB, stored)"
   rm -rf "$wd/assets/whisper"; mkdir -p "$wd/assets/whisper"
@@ -365,7 +365,7 @@ if [ "${ASR:-gigaam}" = "whisper" ]; then
 fi
 # --- VOSK: Vosk small-RU offline ASR (vosk-model-small-ru-0.22) -> assets/vosk-model (~88MB, stored).
 #     Recognizer = Asr facade -> VoskAsr. Needs BRIDGE=1 + PIPER=1 (libvosk.so + libjnidispatch.so). ---
-if [ "${ASR:-gigaam}" = "vosk" ]; then
+if [ "${ASR:-vosk}" = "vosk" ]; then
   VMDIR="$STAND_DIR/asr-android/vosk-model"
   echo "[build_sa] +VOSK_MODEL: Vosk small-RU model (~88MB, stored)"
   rm -rf "$wd/assets/vosk-model"; mkdir -p "$wd/assets/vosk-model"
