@@ -13,8 +13,8 @@
 # and JAVA_HOME if they aren't auto-detected.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC="${1:-$HERE/SpeechAssistant.orig.apk}"
-OUT="${2:-$HERE/out/speechassistant-ru2zh.apk}"
+SRC="${1:-$HERE/orig/SpeechAssistant.orig.apk}"
+OUT="${2:-$HERE/apks/speechassistant-ru2zh.apk}"
 
 if [ ! -f "$SRC" ]; then
   echo "Stock SpeechAssistant.apk not found: $SRC"

@@ -114,7 +114,7 @@
 3. Собрать (`JAVA_HOME` / `ANDROID_HOME` определяются автоматически, при необходимости экспортируйте):
 
    ```sh
-   ./build.sh ./SpeechAssistant.orig.apk out/speechassistant-ru.apk
+   ./build.sh ./orig/SpeechAssistant.orig.apk apks/speechassistant-ru-signal-mode-vosk.apk
    ```
 
    `build.sh` делает два шага: `stand/asr-android/build_dex.sh` (javac + d8 → `classes7.dex`) и
